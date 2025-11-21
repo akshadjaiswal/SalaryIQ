@@ -20,8 +20,9 @@ if (!GEMINI_API_KEY) {
 
 /**
  * Constructs the AI prompt from user form data
+ * Exported for use by other LLM providers (Groq, etc.)
  */
-function buildPrompt(data: SalaryFormData): string {
+export function buildPrompt(data: SalaryFormData): string {
   const currentYear = new Date().getFullYear();
   const skillsList = data.skills.join(", ");
   const currentSalaryInfo = data.currentSalary
@@ -207,8 +208,9 @@ Return ONLY the JSON object, no additional text or markdown formatting.`;
 
 /**
  * Calls Gemini API to analyze salary data with model fallback
+ * Exported for use by multi-provider LLM client
  */
-async function callGeminiAPI(
+export async function callGeminiAPI(
   modelId: string,
   prompt: string
 ): Promise<any> {
@@ -266,6 +268,7 @@ async function callGeminiAPI(
 
 /**
  * Main function to analyze salary with automatic model fallback
+ * Used by multi-provider LLM client as fallback option
  */
 export async function analyzeSalary(
   data: SalaryFormData

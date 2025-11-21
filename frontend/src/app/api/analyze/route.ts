@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { analyzeSalaryWithRetry } from "@/lib/gemini";
+import { analyzeSalaryWithRetry } from "@/lib/llm-client";
 import { getCachedAnalysis, cacheAnalysis } from "@/lib/supabase";
 import { generateCacheKey, salaryFormSchema } from "@/lib/validations";
 import { checkRateLimit, recordRequest } from "@/lib/rate-limiter";
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       } as AnalysisResponse);
     }
 
-    console.log("❌ Cache miss, calling Gemini API");
+    console.log("❌ Cache miss, calling AI providers (Groq → Gemini)");
 
     // Check rate limit before calling API
     const rateLimitCheck = checkRateLimit();

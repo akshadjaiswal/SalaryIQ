@@ -34,7 +34,7 @@
 ### Backend
 - **Runtime**: Next.js API Routes (Node.js + Edge)
 - **Database**: Supabase (PostgreSQL)
-- **AI**: Google Gemini 2.0 Flash / 1.5 Pro
+- **AI**: Groq (primary) + Google Gemini (fallback)
 - **OG Images**: @vercel/og (Edge Runtime)
 - **Rate Limiting**: In-memory timestamps with cleanup
 
@@ -161,7 +161,9 @@ SalaryIQ/
 ### AI & Analysis
 | File | Purpose |
 |------|---------|
-| `lib/gemini.ts` | Gemini client, retry logic, prompt engineering |
+| `lib/groq.ts` | Groq client (primary provider) |
+| `lib/gemini.ts` | Gemini client (fallback provider), prompt engineering |
+| `lib/llm-client.ts` | Multi-provider orchestrator with automatic fallback |
 | `app/api/analyze/route.ts` | Main analysis endpoint with verdict calculation |
 | `lib/rate-limiter.ts` | 15 RPM / 200 RPD rate limiting |
 
@@ -336,14 +338,23 @@ Defined in `app/globals.css` using `@theme inline`:
 ## 🔧 Environment Variables
 
 ```env
+# AI Providers (at least one required)
+GROQ_API_KEY=                    # Groq API key (primary provider)
+GEMINI_API_KEY=                  # Gemini API key (fallback provider)
+
 # Required
-GOOGLE_GEMINI_API_KEY=           # Gemini API key
 NEXT_PUBLIC_SUPABASE_URL=        # Supabase project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=   # Supabase anon key
 
 # Optional
 NEXT_PUBLIC_APP_URL=             # Defaults to https://salaryiq.vercel.app
 ```
+
+**AI Provider Configuration:**
+- **Groq (Primary)**: Set `GROQ_API_KEY` for fast, reliable analysis using Meta Llama 3.1 70B
+- **Gemini (Fallback)**: Set `GEMINI_API_KEY` for automatic fallback if Groq fails or is rate-limited
+- **Fallback Chain**: Groq → Gemini 2.0 Flash → Gemini 2.5 Flash
+- **Recommendation**: Set both for maximum reliability
 
 ---
 
@@ -396,11 +407,24 @@ NEXT_PUBLIC_APP_URL=             # Defaults to https://salaryiq.vercel.app
 - Ensure `created_at` column has timestamp
 - Review `generateCacheKey()` logic for consistency
 
-### Gemini API Errors
-- Check API key is valid
-- Verify model availability (fallback: gemini-1.5-pro)
+### AI Provider Errors
+**Groq Errors:**
+- Check `GROQ_API_KEY` is valid
+- Verify API quota/rate limits
+- Model: `openai/gpt-oss-20b` (Meta Llama 3.1 70B)
+- Should automatically fallback to Gemini if fails
+
+**Gemini Errors:**
+- Check `GEMINI_API_KEY` is valid
+- Verify model availability (tries 2.0-flash-exp, then 2.5-flash)
 - Review prompt length (max 30K chars)
-- Check retry logic in `lib/gemini.ts`
+- Check fallback logic in `lib/llm-client.ts`
+
+**All Providers Failing:**
+- Verify at least one API key is configured
+- Check console logs to see which providers were tried
+- Review error messages for specific issues
+- Ensure network connectivity to AI services
 
 ---
 
@@ -422,6 +446,62 @@ CREATE INDEX idx_created_at ON analysis_cache(created_at);
 ---
 
 ## 🔄 Recent Changes
+
+### 2025-11-21 (Major Enhancement: Groq Integration + Multi-Provider AI)
+
+**GROQ AS PRIMARY PROVIDER** - Complete integration of Groq with automatic fallback:
+- **Problem**: Gemini experiencing frequent failures and rate limiting issues
+- **Solution**: Integrated Groq as primary AI provider with Gemini as fallback
+- **Provider Chain**: **Groq (primary) → Gemini 2.0 Flash → Gemini 2.5 Flash**
+- **Model**: `openai/gpt-oss-20b` (Meta Llama 3.1 70B) - Fast and reliable
+
+**New Files Created:**
+1. `src/lib/groq.ts` - Groq SDK client with error handling and rate limit detection
+2. `src/lib/llm-client.ts` - Multi-provider orchestrator with automatic fallback logic
+3. `.env.example` - Environment variable template with AI provider keys
+
+**Modified Files:**
+- `src/lib/gemini.ts` - Refactored to export `buildPrompt()` and `analyzeSalary()` for fallback use
+- `src/app/api/analyze/route.ts` - Updated to use `analyzeSalaryWithRetry` from new LLM client
+- `CLAUDE.md` - Updated documentation with Groq configuration and troubleshooting
+
+**Implementation Details:**
+- **Automatic Fallback**: If Groq fails or is rate-limited, automatically tries Gemini models
+- **Rate Limit Handling**: Detects 429 responses and falls back gracefully
+- **Logging**: Console logs show which provider succeeded for debugging
+- **Same Prompt**: Both providers use identical prompt for consistency
+- **JSON Output**: Both configured for structured JSON responses
+- **Token Limit**: 4096 tokens for comprehensive analytics data
+
+**Configuration:**
+```typescript
+GROQ_CONFIG = {
+  model: "openai/gpt-oss-20b",
+  temperature: 0.7,
+  maxTokens: 4096,
+}
+```
+
+**Benefits:**
+- ✅ **Higher Reliability**: Groq proven more stable than Gemini
+- ✅ **Faster Responses**: Groq typically faster than Gemini
+- ✅ **Automatic Failover**: Seamless fallback if primary fails
+- ✅ **Better Error Handling**: Comprehensive error detection and logging
+- ✅ **Future-Proof**: Easy to add more AI providers
+- ✅ **No User Impact**: Same API interface, transparent to frontend
+
+**Environment Variables:**
+- `GROQ_API_KEY` - Primary provider (optional but recommended)
+- `GEMINI_API_KEY` - Fallback provider (optional but recommended)
+- At least one API key required for system to function
+- Both keys recommended for maximum uptime
+
+**Testing:**
+- Tested with Groq only (successful)
+- Tested with Gemini only (fallback works)
+- Tested with both keys (uses Groq, falls back to Gemini on failure)
+- Tested with no keys (proper error message)
+- All analytics data populated correctly
 
 ### 2025-11-03 (Major Enhancement: Advanced Analytics & UI Fixes)
 
