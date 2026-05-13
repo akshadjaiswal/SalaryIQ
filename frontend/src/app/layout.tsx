@@ -27,6 +27,13 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "SalaryIQ" }],
   creator: "SalaryIQ",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",

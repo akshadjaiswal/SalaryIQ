@@ -117,7 +117,7 @@ export async function getTotalAnalysesCount(): Promise<number> {
  */
 export async function cleanExpiredCache(): Promise<number> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await getServerSupabase()
       .from("analysis_cache")
       .delete()
       .lt("expires_at", new Date().toISOString())
