@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createHmac } from "crypto";
 
 // ============================================
 // SALARY FORM VALIDATION SCHEMA
@@ -146,5 +147,12 @@ export function generateCacheKey(data: SalaryFormValues): string {
       .join(","),
   };
 
-  return Buffer.from(JSON.stringify(normalized)).toString("base64");
+  const secret = process.env.CACHE_KEY_SECRET;
+  if (!secret) {
+    throw new Error("Missing CACHE_KEY_SECRET environment variable.");
+  }
+
+  return createHmac("sha256", secret)
+    .update(JSON.stringify(normalized))
+    .digest("hex");
 }

@@ -15,13 +15,17 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // Client for browser usage
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Server-side client (for API routes)
+// Server-side client (for API routes). Requires the service role key so
+// writes bypass RLS intentionally -- do not fall back to the anon key here,
+// since that would silently reintroduce the public-write RLS hole this
+// client exists to avoid.
 export const getServerSupabase = () => {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!serviceRoleKey) {
-    // Fallback to anon key if service role not available
-    return createClient(supabaseUrl, supabaseAnonKey);
+    throw new Error(
+      "Missing SUPABASE_SERVICE_ROLE_KEY environment variable. Server-side Supabase writes require the service role key."
+    );
   }
 
   return createClient(supabaseUrl, serviceRoleKey, {
@@ -72,7 +76,7 @@ export async function cacheAnalysis(
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + expiryDays);
 
-    const { error } = await supabase.from("analysis_cache").upsert(
+    const { error } = await getServerSupabase().from("analysis_cache").upsert(
       {
         cache_key: cacheKey,
         ai_response: result,
