@@ -345,6 +345,8 @@ GEMINI_API_KEY=                  # Gemini API key (fallback provider)
 # Required
 NEXT_PUBLIC_SUPABASE_URL=        # Supabase project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=   # Supabase anon key
+SUPABASE_SERVICE_ROLE_KEY=       # Supabase service_role key (server-only, never NEXT_PUBLIC_)
+CACHE_KEY_SECRET=                # Server-only secret used to HMAC the analysis cache key
 
 # Optional
 NEXT_PUBLIC_APP_URL=             # Defaults to https://salaryiq.vercel.app
@@ -355,6 +357,11 @@ NEXT_PUBLIC_APP_URL=             # Defaults to https://salaryiq.vercel.app
 - **Gemini (Fallback)**: Set `GEMINI_API_KEY` for automatic fallback if Groq fails or is rate-limited
 - **Fallback Chain**: Groq → Gemini 2.0 Flash → Gemini 2.5 Flash
 - **Recommendation**: Set both for maximum reliability
+
+**Supabase Service Role & Cache Key Secret (required as of 2026-08-24):**
+- `SUPABASE_SERVICE_ROLE_KEY` — all `analysis_cache` writes (insert/update/delete) go through `getServerSupabase()`, which requires this key and throws if it's missing (no anon-key fallback, by design — see Security section below).
+- `CACHE_KEY_SECRET` — `generateCacheKey()` HMAC-signs cache keys with this secret so they can't be predicted or reversed from form input. Generate with `openssl rand -hex 32`.
+- Both must be set in Vercel project settings (Production + Preview) or `/api/analyze` requests will fail on cache write/lookup.
 
 ---
 
@@ -432,20 +439,46 @@ NEXT_PUBLIC_APP_URL=             # Defaults to https://salaryiq.vercel.app
 
 ### `analysis_cache` Table (Supabase)
 ```sql
-CREATE TABLE analysis_cache (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  cache_key TEXT UNIQUE NOT NULL,
-  result JSONB NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+create table if not exists public.analysis_cache (
+  id uuid primary key default gen_random_uuid(),
+  cache_key varchar(255) not null unique,
+  ai_response jsonb not null,
+  created_at timestamptz default timezone('utc', now()),
+  expires_at timestamptz not null,
+  ip_address inet,
+  request_fingerprint text
 );
 
-CREATE INDEX idx_cache_key ON analysis_cache(cache_key);
-CREATE INDEX idx_created_at ON analysis_cache(created_at);
+create index if not exists analysis_cache_expires_at_idx
+  on public.analysis_cache (expires_at);
+
+create index if not exists analysis_cache_created_at_idx
+  on public.analysis_cache (created_at desc);
 ```
+
+**Row Level Security** (`supabase/migrations/`):
+- SELECT: public (anon key can read, needed for cache lookups from `getCachedAnalysis()`)
+- INSERT/UPDATE/DELETE: `service_role` only — application writes go through `getServerSupabase()` (`frontend/src/lib/supabase.ts`), never the anon client. See `20260824000000_analysis_cache_rls_lockdown.sql`.
+- `cache_key` is an HMAC-SHA256 of normalized form input (`generateCacheKey()` in `frontend/src/lib/validations.ts`), keyed by `CACHE_KEY_SECRET` — not a plain hash/encoding, so it can't be predicted or reversed from public inputs.
 
 ---
 
 ## 🔄 Recent Changes
+
+### 2026-08-24 (Security Fix: Cache Poisoning via Public RLS UPDATE)
+
+**PROBLEM**: The `20260513000000_analysis_cache_rls.sql` migration granted the `public` role (anon key, shipped to every browser) unrestricted `INSERT`/`UPDATE` on `analysis_cache` (`USING (true) WITH CHECK (true)`, no ownership check). Combined with `generateCacheKey()` previously producing a plain, unsalted `base64(JSON)` encoding of form input (job title, experience, location, industry, skills) — not a hash, not a UUID — an attacker could predict/derive a `cache_key` for common inputs and overwrite `ai_response` directly via the Supabase REST API, poisoning the cached result served to the next real user with matching inputs (`getCachedAnalysis()` returns cache hits as trusted output without re-validation).
+
+**FIX**:
+- Added `supabase/migrations/20260824000000_analysis_cache_rls_lockdown.sql` — drops the public `INSERT`/`UPDATE` policies. Public `SELECT` remains (needed for cache lookups). All writes now must go through `service_role`, which bypasses RLS.
+- `cacheAnalysis()` (`frontend/src/lib/supabase.ts`) now writes via `getServerSupabase()` instead of the anon client.
+- `getServerSupabase()` no longer silently falls back to the anon key when `SUPABASE_SERVICE_ROLE_KEY` is unset — it throws instead, so a misconfigured deploy fails loudly rather than silently reopening the hole.
+- `generateCacheKey()` (`frontend/src/lib/validations.ts`) now returns an HMAC-SHA256 of the normalized form input, keyed by a new `CACHE_KEY_SECRET` env var, instead of a reversible base64 encoding.
+- Added `SUPABASE_SERVICE_ROLE_KEY` and `CACHE_KEY_SECRET` to `.env.example` and this file's Environment Variables section (previously undocumented).
+
+**DEPLOYMENT NOTE**: `SUPABASE_SERVICE_ROLE_KEY` and `CACHE_KEY_SECRET` must be set in Vercel (Production + Preview) before deploying this change, or `/api/analyze` will throw on cache read/write (fail-loud by design, not a silent fallback).
+
+**Not in scope**: `cleanExpiredCache()` and `getTotalAnalysesCount()` remain unused dead code (no callers found in the repo); `ip_address`/`request_fingerprint` columns on `analysis_cache` remain unpopulated.
 
 ### 2025-11-21 (Major Enhancement: Groq Integration + Multi-Provider AI)
 
