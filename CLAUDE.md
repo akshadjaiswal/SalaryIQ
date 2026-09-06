@@ -1,6 +1,6 @@
 # SalaryIQ - AI-Powered Salary Analysis Platform
 
-> **Purpose**: This file provides comprehensive context for AI assistants to quickly understand the SalaryIQ codebase without full scanning. Last updated: 2025-11-03
+> **Purpose**: This file provides comprehensive context for AI assistants to quickly understand the SalaryIQ codebase without full scanning. Last updated: 2026-09-07
 
 ---
 
@@ -464,6 +464,27 @@ create index if not exists analysis_cache_created_at_idx
 ---
 
 ## 🔄 Recent Changes
+
+### 2026-09-07 (UI/UX Audit Fixes: Brand Tokens, Accessibility, Dead Links)
+
+**BRAND-TOKEN CLEANUP** - Ran a full UI/UX audit and found several components had drifted from this file's own "never hardcode colors, always use utility classes" rule:
+- Replaced hardcoded `slate-*`/`blue-600`/`purple-600` Tailwind classes with `terra-*`/`sage-*`/`cream-*`/`foreground`/`muted-foreground` tokens across `salary-form.tsx`, `results-dashboard.tsx`, `salary-chart.tsx`, `share-buttons.tsx`, and `results/[id]/page.tsx`.
+- Form focus rings (`focus:ring-blue-500` → `focus:ring-terra-500`) and the submit button gradient (blue→purple → terra→sage) now match the rest of the app.
+- Kept intentional exceptions: Twitter (`#1DA1F2`) / LinkedIn (`#0A66C2`) share buttons (real brand colors), the semantic red/sage/amber verdict system, and the established `bg-white dark:bg-slate-900 border-cream-300 dark:border-slate-800` neutral card-shell convention already used consistently across all 6 analytics cards, the results dashboard's chart/recommendations wrappers, and the loading screen.
+
+**ACCESSIBILITY & MOTION**:
+- Added a global `@media (prefers-reduced-motion: reduce)` rule in `globals.css` — previously nothing in the codebase respected this OS setting.
+- `loading-screen.tsx` was stacking 6 concurrent decorative animations (`animate-ping` outer ring + 2× `animate-pulse` rings + 3× `animate-pulse` status dots); trimmed to a single meaningful animation on the stage icon.
+- Added `role="status" aria-live="polite"` to the loading screen's stage title/description, matching the pattern already used on the verdict card in `results-dashboard.tsx`, so stage changes get announced to screen readers during the ~24s loading sequence.
+- Increased touch-target hit-areas on the skill-remove button and popular-skill chips in `salary-form.tsx` for mobile usability, without changing the compact pill visual design.
+
+**ICONS**: Removed emoji used as UI icons (🐙 GitHub link, 💡 "did you know" tip, 📉/✅/🎉 verdict heading) and replaced with `lucide-react` icons (`Github`, `Lightbulb`) or removed outright where already redundant with an adjacent icon. Left the emoji in `share-buttons.tsx`'s generated social-share text untouched — that's copy, not UI chrome.
+
+**LANDING PAGE**: The "See How It Works" button had no `href`/`onClick` and did nothing; converted to an anchor linking to a new `id="how-it-works"` on that section. The nav/footer "Features" and "How It Works" links pointed at `#features`/`#how-it-works` anchors that didn't exist on any element; added matching `id`s. Added `scroll-behavior: smooth` globally so these anchor jumps animate.
+
+**CHART DARK MODE**: `salary-chart.tsx`'s Recharts grid/axis/tooltip colors were hardcoded light-mode-only hex values, invisible or jarring whenever dark mode is active. Added a one-time `prefers-color-scheme` read (no live theme toggle exists anywhere in the app currently, so no need for a subscription/observer) and swapped in a dark-mode color set. Kept the hardcoded-hex-constants approach per this file's own documented Recharts exception, rather than trying to feed CSS variables into SVG props.
+
+**Not in scope**: no business logic, validation, or API route touched. No visual restyle beyond the color/behavior fixes above — all layout and spacing preserved exactly.
 
 ### 2026-08-24 (Security Fix: Cache Poisoning via Public RLS UPDATE)
 
