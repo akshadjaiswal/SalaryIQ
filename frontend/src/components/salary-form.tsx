@@ -91,7 +91,7 @@ export function SalaryForm() {
       <div>
         <label
           htmlFor="jobTitle"
-          className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          className="block text-sm font-medium text-foreground mb-2"
         >
           Job Title *
         </label>
@@ -100,10 +100,10 @@ export function SalaryForm() {
           type="text"
           placeholder="e.g., Senior Software Engineer"
           className={cn(
-            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500",
+            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-card text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-terra-500",
             errors.jobTitle
               ? "border-red-500"
-              : "border-slate-300 dark:border-slate-600"
+              : "border-input"
           )}
           {...register("jobTitle")}
         />
@@ -118,7 +118,7 @@ export function SalaryForm() {
       <div>
         <label
           htmlFor="yearsExperience"
-          className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          className="block text-sm font-medium text-foreground mb-2"
         >
           Years of Experience *
         </label>
@@ -130,10 +130,10 @@ export function SalaryForm() {
           placeholder="e.g., 5"
           inputMode="numeric"
           className={cn(
-            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500",
+            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-card text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-terra-500",
             errors.yearsExperience
               ? "border-red-500"
-              : "border-slate-300 dark:border-slate-600"
+              : "border-input"
           )}
           {...register("yearsExperience", { valueAsNumber: true })}
         />
@@ -148,7 +148,7 @@ export function SalaryForm() {
       <div>
         <label
           htmlFor="location"
-          className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          className="block text-sm font-medium text-foreground mb-2"
         >
           Location *
         </label>
@@ -157,10 +157,10 @@ export function SalaryForm() {
           type="text"
           placeholder="e.g., San Francisco, CA or New York City"
           className={cn(
-            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500",
+            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-card text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-terra-500",
             errors.location
               ? "border-red-500"
-              : "border-slate-300 dark:border-slate-600"
+              : "border-input"
           )}
           {...register("location")}
         />
@@ -175,17 +175,17 @@ export function SalaryForm() {
       <div>
         <label
           htmlFor="industry"
-          className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          className="block text-sm font-medium text-foreground mb-2"
         >
           Industry *
         </label>
         <select
           id="industry"
           className={cn(
-            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500",
+            "w-full px-4 py-3 rounded-lg border bg-white dark:bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-terra-500",
             errors.industry
               ? "border-red-500"
-              : "border-slate-300 dark:border-slate-600"
+              : "border-input"
           )}
           {...register("industry")}
         >
@@ -207,7 +207,7 @@ export function SalaryForm() {
       <div>
         <label
           htmlFor="skillInput"
-          className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          className="block text-sm font-medium text-foreground mb-2"
         >
           Skills * (Add at least 1)
         </label>
@@ -226,12 +226,12 @@ export function SalaryForm() {
               }
             }}
             placeholder="e.g., JavaScript, React, AWS"
-            className="flex-1 px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-4 py-3 rounded-lg border border-input bg-white dark:bg-card text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-terra-500"
           />
           <button
             type="button"
             onClick={addSkill}
-            className="px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+            className="px-4 py-3 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-medium transition-colors"
             aria-label="Add skill"
           >
             <Plus className="h-5 w-5" />
@@ -240,7 +240,7 @@ export function SalaryForm() {
 
         {/* Popular skills */}
         <div className="mb-3">
-          <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
+          <p className="text-xs text-muted-foreground mb-2">
             Popular skills:
           </p>
           <div className="flex flex-wrap gap-2">
@@ -250,7 +250,7 @@ export function SalaryForm() {
                 type="button"
                 onClick={() => addPopularSkill(skill)}
                 disabled={skills.includes(skill)}
-                className="px-3 py-1 text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-[32px] px-3 py-2 text-xs bg-cream-100 dark:bg-muted text-foreground rounded-full hover:bg-cream-200 dark:hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 aria-pressed={skills.includes(skill)}
               >
                 {skill}
@@ -265,13 +265,13 @@ export function SalaryForm() {
             {skills.map((skill) => (
               <span
                 key={skill}
-                className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-full text-sm"
+                className="inline-flex items-center gap-1 px-3 py-1 bg-sage-100 dark:bg-sage-900/50 text-sage-900 dark:text-sage-500 rounded-full text-sm"
               >
                 {skill}
                 <button
                   type="button"
                   onClick={() => removeSkill(skill)}
-                  className="hover:text-blue-900 dark:hover:text-blue-100"
+                  className="min-h-[32px] min-w-[32px] flex items-center justify-center hover:text-sage-900 dark:hover:text-sage-100"
                   aria-label={`Remove skill ${skill}`}
                 >
                   <X className="h-3 w-3" />
@@ -293,7 +293,7 @@ export function SalaryForm() {
         <div className="sm:col-span-2">
           <label
             htmlFor="currentSalary"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+            className="block text-sm font-medium text-foreground mb-2"
           >
             Current Salary (Annual)
           </label>
@@ -303,10 +303,10 @@ export function SalaryForm() {
             min="0"
             placeholder="e.g., 85000 (annual)"
             inputMode="numeric"
-            className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 rounded-lg border border-input bg-white dark:bg-card text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-terra-500"
             {...register("currentSalary", { valueAsNumber: true })}
           />
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             Enter your total yearly salary before taxes.
           </p>
         </div>
@@ -314,13 +314,13 @@ export function SalaryForm() {
         <div>
           <label
             htmlFor="currency"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+            className="block text-sm font-medium text-foreground mb-2"
           >
             Currency
           </label>
           <select
             id="currency"
-            className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 rounded-lg border border-input bg-white dark:bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-terra-500"
             {...register("currency")}
           >
             {CURRENCIES.map((curr) => (
@@ -336,7 +336,7 @@ export function SalaryForm() {
       <button
         type="submit"
         disabled={!isValid || isAnalyzing}
-        className="w-full px-6 py-4 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-slate-400 disabled:to-slate-500 disabled:cursor-not-allowed text-white rounded-lg font-bold text-lg transition-all duration-200 flex items-center justify-center gap-2"
+        className="w-full px-6 py-4 bg-linear-to-r from-terra-500 to-sage-500 hover:from-terra-600 hover:to-sage-600 disabled:from-muted disabled:to-muted disabled:cursor-not-allowed text-white rounded-lg font-bold text-lg transition-all duration-200 flex items-center justify-center gap-2"
       >
         {isAnalyzing ? (
           <>
@@ -351,7 +351,7 @@ export function SalaryForm() {
         )}
       </button>
 
-      <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+      <p className="text-xs text-center text-muted-foreground">
         Your data is processed securely and never shared with third parties
       </p>
     </form>

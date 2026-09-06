@@ -40,7 +40,6 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
       text: "text-red-700 dark:text-red-400",
       badge: "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300",
       title: "UNDERPAID",
-      emoji: "📉",
     },
     fair: {
       icon: Minus,
@@ -49,7 +48,6 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
       text: "text-sage-900 dark:text-sage-500",
       badge: "bg-sage-100 dark:bg-sage-900/50 text-sage-900 dark:text-sage-500",
       title: "FAIRLY PAID",
-      emoji: "✅",
     },
     overpaid: {
       icon: TrendingUp,
@@ -58,7 +56,6 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
       text: "text-amber-700 dark:text-amber-400",
       badge: "bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300",
       title: "ABOVE MARKET",
-      emoji: "🎉",
     },
   };
 
@@ -80,38 +77,38 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
         <h1
           className={`text-3xl sm:text-4xl md:text-5xl font-black mb-4 ${config.text}`}
         >
-          {config.emoji} You're {config.title}
+          You're {config.title}
         </h1>
 
-        <p className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-50 mb-2">
+        <p className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">
           {formatPercentage(difference)}
         </p>
 
-        <p className="text-slate-600 dark:text-slate-400">
+        <p className="text-muted-foreground">
           {verdict === "underpaid" && "below market median"}
           {verdict === "fair" && "within market range"}
           {verdict === "overpaid" && "above market median"}
         </p>
 
         {/* Market range summary */}
-        <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
-          <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
+        <div className="mt-6 pt-6 border-t border-border">
+          <p className="text-sm text-muted-foreground mb-2">
             Market Salary Range
           </p>
-          <p className="text-xl font-semibold text-slate-900 dark:text-slate-50">
+          <p className="text-xl font-semibold text-foreground">
             {formatCurrency(salaryRange.min, currency)} -{" "}
             {formatCurrency(salaryRange.max, currency)}
           </p>
-          <p className="text-base text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             Median: {formatCurrency(salaryRange.median, currency)}
           </p>
         </div>
 
         {/* Confidence score */}
         <div className="mt-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
-            <Target className="h-4 w-4 text-slate-600 dark:text-slate-400" />
-            <span className="text-sm text-slate-600 dark:text-slate-400">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted">
+            <Target className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm text-muted-foreground">
               {confidence}% Confidence
             </span>
           </div>
@@ -134,14 +131,14 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
 
       {/* AI Reasoning */}
       {reasoning && (
-        <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6">
+        <div className="bg-terra-50 dark:bg-terra-900/20 border border-terra-100 dark:border-terra-900 rounded-2xl p-6">
           <div className="flex items-start gap-3">
-            <Brain className="h-6 w-6 text-blue-600 dark:text-blue-400 mt-1 shrink-0" />
+            <Brain className="h-6 w-6 text-terra-600 dark:text-terra-500 mt-1 shrink-0" />
             <div>
-              <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-50 mb-2">
+              <h3 className="text-lg font-semibold text-terra-900 dark:text-foreground mb-2">
                 AI Analysis
               </h3>
-              <p className="text-blue-800 dark:text-blue-200 leading-relaxed">
+              <p className="text-foreground leading-relaxed">
                 {reasoning}
               </p>
             </div>
@@ -154,7 +151,7 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg">
           <div className="flex items-center gap-2 mb-4">
             <Lightbulb className="h-6 w-6 text-amber-500" />
-            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="text-xl font-bold text-foreground">
               Recommendations
             </h3>
           </div>
@@ -163,14 +160,14 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
             {recommendations.map((rec, index) => (
               <div
                 key={index}
-                className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-lg"
+                className="flex items-start gap-3 p-4 bg-cream-50 dark:bg-muted rounded-lg"
               >
-                <div className="shrink-0 w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
-                  <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                <div className="shrink-0 w-6 h-6 rounded-full bg-terra-100 dark:bg-terra-900/50 flex items-center justify-center">
+                  <span className="text-sm font-semibold text-terra-600 dark:text-terra-400">
                     {index + 1}
                   </span>
                 </div>
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p className="text-foreground leading-relaxed">
                   {rec}
                 </p>
               </div>
@@ -193,10 +190,10 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
               <BarChart3 className="h-5 w-5 text-terra-600 dark:text-terra-400" />
               <span className="font-semibold text-terra-900 dark:text-terra-100">Advanced Analytics</span>
             </div>
-            <h2 className="text-3xl font-black text-slate-900 dark:text-slate-50 mb-2">
+            <h2 className="text-3xl font-black text-foreground mb-2">
               Your Career Insights
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               Comprehensive analysis to help you make informed career decisions
             </p>
           </div>
@@ -235,11 +232,11 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
       )}
 
       {/* Share Section */}
-      <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-8 text-center">
-        <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-50 mb-2">
+      <div className="bg-cream-50 dark:bg-muted rounded-2xl p-8 text-center">
+        <h3 className="text-2xl font-bold text-foreground mb-2">
           Share Your Results
         </h3>
-        <p className="text-slate-600 dark:text-slate-400 mb-6">
+        <p className="text-muted-foreground mb-6">
           Help others discover their true market value
         </p>
         <ShareButtons result={result} />

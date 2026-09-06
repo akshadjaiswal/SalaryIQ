@@ -90,7 +90,7 @@ export function ShareButtons({ result }: ShareButtonsProps) {
       {/* Copy Link */}
       <button
         onClick={handleCopyLink}
-        className="flex items-center gap-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 dark:bg-slate-600 dark:hover:bg-slate-500 text-white rounded-lg font-semibold transition-colors duration-200 w-full sm:w-auto justify-center"
+        className="flex items-center gap-2 px-6 py-3 bg-foreground text-background hover:opacity-90 rounded-lg font-semibold transition-colors duration-200 w-full sm:w-auto justify-center"
       >
         {copied ? (
           <>

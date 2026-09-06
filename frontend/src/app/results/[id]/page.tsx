@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ResultsDashboard } from "@/components/results-dashboard";
 import { LoadingScreen } from "@/components/loading-screen";
 import { useSalaryStore, selectAnalysisResult } from "@/stores/salary-store";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, Home, Github } from "lucide-react";
 import type { AnalysisResult } from "@/types";
 
 // ============================================
@@ -115,17 +115,17 @@ export default function ResultsPage({
 
   if (error || !result) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-linear-to-br from-cream-50 via-white to-cream-100 dark:from-background dark:via-card dark:to-background flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50 mb-4">
+          <h1 className="text-3xl font-bold text-foreground mb-4">
             Results Not Found
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 mb-6">
+          <p className="text-muted-foreground mb-6">
             {error || "Redirecting you to the homepage..."}
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-semibold transition-colors"
           >
             <Home className="h-5 w-5" />
             Go Home
@@ -172,7 +172,7 @@ export default function ResultsPage({
 
       {/* Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-20 py-8">
-        <div className="container mx-auto px-4 text-center text-slate-600 dark:text-slate-400">
+        <div className="container mx-auto px-4 text-center text-muted-foreground">
           <p>&copy; 2025 SalaryIQ. All rights reserved.</p>
           <p className="text-sm mt-2">
             Built by{" "}
@@ -181,9 +181,9 @@ export default function ResultsPage({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Akshad on GitHub"
-              className="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-200 hover:text-terra-500 dark:hover:text-terra-400 transition-colors"
+              className="inline-flex items-center gap-1 font-medium text-foreground hover:text-terra-500 dark:hover:text-terra-400 transition-colors"
             >
-              <span aria-hidden="true">🐙</span>
+              <Github className="h-4 w-4" aria-hidden="true" />
               <span>Akshad</span>
             </a>
           </p>
@@ -192,7 +192,7 @@ export default function ResultsPage({
               href="https://github.com/akshadjaiswal/SalaryIQ"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-slate-700 dark:text-slate-200 hover:text-terra-500 dark:hover:text-terra-400 transition-colors"
+              className="font-medium text-foreground hover:text-terra-500 dark:hover:text-terra-400 transition-colors"
             >
               Open source contributions accepted
             </a>

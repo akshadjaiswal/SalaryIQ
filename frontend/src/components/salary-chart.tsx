@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   BarChart,
   Bar,
@@ -69,14 +70,26 @@ export function SalaryChart({
     return SAGE_500; // Sage for others
   };
 
+  // Recharts SVG props need real hex values (no CSS vars) - detect OS
+  // dark-mode preference once so grid/axis/tooltip stay legible.
+  const [isDark] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+
+  const gridStroke = isDark ? "#3a3a3a" : "#e2e8f0";
+  const axisTickFill = isDark ? "#a0a0a0" : "#64748b";
+  const tooltipBg = isDark ? "#2d2d2d" : "#1e293b";
+
   return (
     <div className="w-full space-y-4">
       {/* Chart title */}
       <div className="text-center">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50">
+        <h3 className="text-lg font-semibold text-foreground">
           Market Salary Range
         </h3>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-muted-foreground">
           Based on current market data
         </p>
       </div>
@@ -88,20 +101,20 @@ export function SalaryChart({
             data={chartData}
             margin={{ top: 20, right: 30, left: 12, bottom: 50 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
             <XAxis
               dataKey="name"
-              tick={{ fill: "#64748b", fontSize: 12 }}
+              tick={{ fill: axisTickFill, fontSize: 12 }}
               angle={-30}
               textAnchor="end"
             />
             <YAxis
-              tick={{ fill: "#64748b", fontSize: 12 }}
+              tick={{ fill: axisTickFill, fontSize: 12 }}
               tickFormatter={(value) => formatCurrency(value, currency, true)}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#1e293b",
+                backgroundColor: tooltipBg,
                 border: "none",
                 borderRadius: "8px",
                 color: "#fff",
@@ -146,14 +159,14 @@ export function SalaryChart({
       <div className="flex flex-wrap gap-4 justify-center text-sm">
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-terra-500" />
-          <span className="text-slate-600 dark:text-slate-400">
+          <span className="text-muted-foreground">
             Market Median
           </span>
         </div>
         {currentSalary && (
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-red-500" />
-            <span className="text-slate-600 dark:text-slate-400">
+            <span className="text-muted-foreground">
               Your Current Salary
             </span>
           </div>
@@ -163,8 +176,8 @@ export function SalaryChart({
       {/* Salary breakdown */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
         <div className="bg-sage-100 dark:bg-slate-800 p-4 rounded-lg">
-          <p className="text-xs text-muted-foreground dark:text-slate-400">Minimum</p>
-          <p className="text-lg font-semibold text-foreground dark:text-slate-50">
+          <p className="text-xs text-muted-foreground">Minimum</p>
+          <p className="text-lg font-semibold text-foreground">
             {formatCurrency(salaryRange.min, currency)}
           </p>
         </div>
@@ -175,8 +188,8 @@ export function SalaryChart({
           </p>
         </div>
         <div className="bg-sage-100 dark:bg-slate-800 p-4 rounded-lg col-span-2 md:col-span-1">
-          <p className="text-xs text-muted-foreground dark:text-slate-400">Maximum</p>
-          <p className="text-lg font-semibold text-foreground dark:text-slate-50">
+          <p className="text-xs text-muted-foreground">Maximum</p>
+          <p className="text-lg font-semibold text-foreground">
             {formatCurrency(salaryRange.max, currency)}
           </p>
         </div>
