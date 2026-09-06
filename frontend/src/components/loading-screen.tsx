@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, BarChart3, Bot, Sparkles } from "lucide-react";
+import { Search, BarChart3, Bot, Sparkles, Lightbulb } from "lucide-react";
 
 // ============================================
 // ENHANCED LOADING SCREEN WITH STAGES
@@ -90,28 +90,30 @@ export function LoadingScreen({ message }: LoadingScreenProps) {
           {/* Animated Icon */}
           <div className="flex justify-center mb-8">
             <div className="relative">
-              {/* Outer pulse ring */}
-              <div className="absolute inset-0 bg-terra-500/20 dark:bg-terra-500/30 rounded-full animate-ping" />
+              {/* Outer ring */}
+              <div className="absolute inset-0 bg-terra-500/20 dark:bg-terra-500/30 rounded-full" />
 
               {/* Inner circle with icon */}
               <div className="relative w-24 h-24 bg-gradient-to-br from-terra-500 to-terra-600 rounded-full flex items-center justify-center shadow-lg">
                 <StageIcon className="h-12 w-12 text-white animate-pulse" strokeWidth={2.5} />
               </div>
 
-              {/* Secondary pulse */}
-              <div className="absolute inset-2 bg-terra-500/10 rounded-full animate-pulse" />
+              {/* Secondary ring */}
+              <div className="absolute inset-2 bg-terra-500/10 rounded-full" />
             </div>
           </div>
 
           {/* Stage Title */}
-          <h2 className="text-3xl md:text-4xl font-black text-foreground dark:text-white text-center mb-3">
-            {stage.title}
-          </h2>
+          <div role="status" aria-live="polite">
+            <h2 className="text-3xl md:text-4xl font-black text-foreground dark:text-white text-center mb-3">
+              {stage.title}
+            </h2>
 
-          {/* Stage Description */}
-          <p className="text-muted-foreground dark:text-slate-400 text-center mb-8 text-lg">
-            {stage.description}
-          </p>
+            {/* Stage Description */}
+            <p className="text-muted-foreground dark:text-slate-400 text-center mb-8 text-lg">
+              {stage.description}
+            </p>
+          </div>
 
           {/* Progress Bar */}
           <div className="relative">
@@ -155,7 +157,7 @@ export function LoadingScreen({ message }: LoadingScreenProps) {
           {/* Fun Fact */}
           <div className="mt-10 p-5 bg-sage-50 dark:bg-sage-900/20 rounded-xl border border-sage-200 dark:border-sage-800">
             <div className="flex items-start gap-3">
-              <span className="text-2xl shrink-0">💡</span>
+              <Lightbulb className="h-6 w-6 shrink-0 text-sage-600 dark:text-sage-400" />
               <div>
                 <p className="font-semibold text-sage-900 dark:text-sage-100 mb-1">Did you know?</p>
                 <p className="text-sm text-sage-700 dark:text-sage-300">
@@ -169,15 +171,15 @@ export function LoadingScreen({ message }: LoadingScreenProps) {
         {/* Trust Indicators Below Card */}
         <div className="flex flex-wrap justify-center gap-6 mt-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <div className="w-2 h-2 rounded-full bg-green-500" />
             <span>Secure & Anonymous</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-terra-500 animate-pulse" />
+            <div className="w-2 h-2 rounded-full bg-terra-500" />
             <span>AI-Powered Analysis</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-sage-500 animate-pulse" />
+            <div className="w-2 h-2 rounded-full bg-sage-500" />
             <span>Real Market Data</span>
           </div>
         </div>

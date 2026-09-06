@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, TrendingUp, Shield, Zap, Sparkles, CheckCircle, Users, Globe } from "lucide-react";
+import { ArrowRight, TrendingUp, Shield, Zap, Sparkles, CheckCircle, Users, Globe, Github } from "lucide-react";
 
 // ============================================
 // LANDING PAGE
@@ -54,9 +54,12 @@ export default function LandingPage() {
               Analyze My Salary
               <ArrowRight className="h-5 w-5" />
             </Link>
-            <button className="px-8 py-4 bg-white hover:bg-cream-50 text-foreground rounded-xl font-semibold text-lg transition-all duration-200 border-2 border-cream-300 hover:border-sage-500 w-full sm:w-auto">
+            <a
+              href="#how-it-works"
+              className="px-8 py-4 bg-white hover:bg-cream-50 text-foreground rounded-xl font-semibold text-lg transition-all duration-200 border-2 border-cream-300 hover:border-sage-500 w-full sm:w-auto text-center"
+            >
               See How It Works
-            </button>
+            </a>
           </div>
 
           {/* Trust Indicators */}
@@ -78,7 +81,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features Grid */}
-      <section className="container mx-auto px-4 py-20">
+      <section id="features" className="container mx-auto px-4 py-20">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-black text-foreground mb-4">
@@ -160,7 +163,7 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section className="bg-white py-20">
+      <section id="how-it-works" className="bg-white py-20">
         <div className="container mx-auto px-4">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-16">
@@ -275,7 +278,7 @@ export default function LandingPage() {
                   aria-label="Akshad on GitHub"
                   className="inline-flex items-center gap-1 font-medium text-foreground hover:text-terra-500 transition-colors"
                 >
-                  <span aria-hidden="true">🐙</span>
+                  <Github className="h-4 w-4" aria-hidden="true" />
                   <span>Akshad</span>
                 </a>
               </p>
