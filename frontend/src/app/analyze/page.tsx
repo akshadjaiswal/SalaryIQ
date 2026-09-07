@@ -26,12 +26,20 @@ export default function AnalyzePage() {
               <TrendingUp className="h-8 w-8 text-terra-500" />
               <span className="text-2xl font-black text-foreground">SalaryIQ</span>
             </div>
-            <a
-              href="/"
-              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-            >
-              ← Back to Home
-            </a>
+            <div className="flex items-center gap-4">
+              <a
+                href="/history"
+                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+              >
+                History
+              </a>
+              <a
+                href="/"
+                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+              >
+                ← Back to Home
+              </a>
+            </div>
           </div>
         </div>
       </nav>

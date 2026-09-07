@@ -18,12 +18,20 @@ export default function LandingPage() {
               <TrendingUp className="h-8 w-8 text-terra-500" />
               <span className="text-2xl font-black text-foreground">SalaryIQ</span>
             </div>
-            <Link
-              href="/analyze"
-              className="px-6 py-2.5 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-semibold transition-all duration-200 hover:shadow-lg"
-            >
-              Get Started
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/history"
+                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors hidden sm:inline"
+              >
+                History
+              </Link>
+              <Link
+                href="/analyze"
+                className="px-6 py-2.5 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-semibold transition-all duration-200 hover:shadow-lg"
+              >
+                Get Started
+              </Link>
+            </div>
           </div>
         </div>
       </nav>

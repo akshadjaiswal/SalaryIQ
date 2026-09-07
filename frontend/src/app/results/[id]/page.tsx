@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ResultsDashboard } from "@/components/results-dashboard";
 import { LoadingScreen } from "@/components/loading-screen";
-import { useSalaryStore, selectAnalysisResult } from "@/stores/salary-store";
+import {
+  useSalaryStore,
+  selectAnalysisResult,
+  selectAnalysisHistory,
+} from "@/stores/salary-store";
 import { ArrowLeft, Home, Github } from "lucide-react";
 import type { AnalysisResult } from "@/types";
 
@@ -23,6 +27,7 @@ export default function ResultsPage({
 
   const router = useRouter();
   const storedResult = useSalaryStore(selectAnalysisResult);
+  const analysisHistory = useSalaryStore(selectAnalysisHistory);
   const setAnalysisResult = useSalaryStore((state) => state.setAnalysisResult);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,6 +42,15 @@ export default function ResultsPage({
       if (storedResult && storedResult.id === id) {
         if (!isMounted) return;
         setResult(storedResult);
+        setIsLoading(false);
+        return;
+      }
+
+      // Check history (e.g. navigating in from /history) before fetching
+      const historyMatch = analysisHistory.find((entry) => entry.id === id);
+      if (historyMatch) {
+        if (!isMounted) return;
+        setResult(historyMatch);
         setIsLoading(false);
         return;
       }
@@ -107,7 +121,7 @@ export default function ResultsPage({
         clearTimeout(redirectTimer.current);
       }
     };
-  }, [storedResult, id, router, setAnalysisResult]);
+  }, [storedResult, analysisHistory, id, router, setAnalysisResult]);
 
   if (isLoading) {
     return <LoadingScreen message="Loading your results..." />;
@@ -141,14 +155,22 @@ export default function ResultsPage({
       <header className="border-b border-cream-300 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="grid grid-cols-3 items-center gap-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors justify-self-start"
-            >
-              <ArrowLeft className="h-5 w-5" />
-              <span className="font-medium hidden sm:inline">Back to Home</span>
-              <span className="font-medium sm:hidden">Back</span>
-            </Link>
+            <div className="flex items-center gap-4 justify-self-start">
+              <Link
+                href="/"
+                className="flex items-center gap-2 text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors"
+              >
+                <ArrowLeft className="h-5 w-5" />
+                <span className="font-medium hidden sm:inline">Back to Home</span>
+                <span className="font-medium sm:hidden">Back</span>
+              </Link>
+              <Link
+                href="/history"
+                className="text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors font-medium hidden sm:inline"
+              >
+                History
+              </Link>
+            </div>
 
             <h1 className="text-xl font-bold text-foreground dark:text-slate-50 justify-self-center">
               SalaryIQ
