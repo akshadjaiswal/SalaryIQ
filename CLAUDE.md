@@ -160,6 +160,7 @@ SalaryIQ/
 | `types/index.ts` | TypeScript interfaces for all data structures |
 | `lib/utils.ts` | Currency, percentage, relative-time formatting |
 | `lib/verdict-config.ts` | Shared verdict icon/color styling |
+| `lib/verdict-calc.ts` | Shared verdict + difference calculation |
 
 ### AI & Analysis
 | File | Purpose |
@@ -467,6 +468,11 @@ create index if not exists analysis_cache_created_at_idx
 ---
 
 ## 🔄 Recent Changes
+
+### 2026-09-07 (What-If Salary Slider)
+
+- Added a slider on the results page to explore a hypothetical salary and see its verdict recompute live, client-side, against the same range already returned.
+- Extracted verdict/difference calc to `lib/verdict-calc.ts`, now shared by `api/analyze/route.ts` and the new `what-if-slider.tsx` component (also dropped dead unused percentile locals in the route).
 
 ### 2026-09-07 (History Page)
 
