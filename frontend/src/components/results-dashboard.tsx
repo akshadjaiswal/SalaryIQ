@@ -3,6 +3,7 @@
 import type { AnalysisResult } from "@/types";
 import { SalaryChart } from "./salary-chart";
 import { ShareButtons } from "./share-buttons";
+import { WhatIfSlider } from "./what-if-slider";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
 import { verdictConfig } from "@/lib/verdict-config";
 import {
@@ -84,6 +85,13 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
           </div>
         </div>
       </div>
+
+      {/* What-If Slider */}
+      <WhatIfSlider
+        salaryRange={salaryRange}
+        currency={currency}
+        initialSalary={result.currentSalary}
+      />
 
       {/* Salary Chart */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 shadow-lg">

@@ -4,6 +4,7 @@ import { getCachedAnalysis, cacheAnalysis } from "@/lib/supabase";
 import { generateCacheKey, salaryFormSchema } from "@/lib/validations";
 import { checkRateLimit, recordRequest } from "@/lib/rate-limiter";
 import type { AnalysisResponse, AnalysisResult, SalaryFormData, Verdict } from "@/types";
+import { calculateVerdict } from "@/lib/verdict-calc";
 import { randomUUID } from "crypto";
 
 // ============================================
@@ -70,47 +71,21 @@ export async function POST(request: NextRequest) {
     // Record successful API request for rate limiting
     recordRequest();
 
-    // Calculate difference percentage if current salary provided
-    let differencePercentage = aiResponse.difference_percentage;
-    if (validatedData.currentSalary) {
-      differencePercentage =
-        ((validatedData.currentSalary - aiResponse.median_salary) /
-          aiResponse.median_salary) *
-        100;
-    }
-
-    // Determine verdict based on difference with realistic thresholds
+    // Determine verdict + difference percentage
     let verdict: Verdict;
+    let differencePercentage: number;
 
     if (validatedData.currentSalary) {
-      const salary = validatedData.currentSalary;
-      const median = aiResponse.median_salary;
-
-      // Calculate realistic percentiles from the range
-      const range = aiResponse.max_salary - aiResponse.min_salary;
-      const p25 = aiResponse.min_salary + (range * 0.25);
-      const p75 = aiResponse.min_salary + (range * 0.75);
-
-      // Check if salary is within the reasonable market range
-      // If within min-max range, consider position relative to median
-      if (salary >= aiResponse.min_salary && salary <= aiResponse.max_salary) {
-        // Within range - check how far from median
-        const percentFromMedian = Math.abs((salary - median) / median) * 100;
-
-        if (percentFromMedian <= 25) {
-          verdict = "fair";  // Within ±25% of median is fair
-        } else if (salary < median) {
-          verdict = "underpaid";  // More than 25% below median
-        } else {
-          verdict = "overpaid";  // More than 25% above median
-        }
-      } else if (salary < aiResponse.min_salary) {
-        verdict = "underpaid";  // Below minimum
-      } else {
-        verdict = "overpaid";  // Above maximum
-      }
+      const calculated = calculateVerdict(validatedData.currentSalary, {
+        min: aiResponse.min_salary,
+        median: aiResponse.median_salary,
+        max: aiResponse.max_salary,
+      });
+      verdict = calculated.verdict;
+      differencePercentage = calculated.difference;
     } else {
-      // Fallback to percentage-based logic if no current salary
+      // Fallback to AI-provided percentage if no current salary
+      differencePercentage = aiResponse.difference_percentage;
       if (differencePercentage < -20) {
         verdict = "underpaid";
       } else if (differencePercentage > 20) {
