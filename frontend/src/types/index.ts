@@ -73,6 +73,8 @@ export interface TimeToTarget {
 
 export interface AnalysisResult {
   id: string;
+  jobTitle: string;
+  location: string;
   verdict: Verdict;
   salaryRange: SalaryRange;
   currentSalary?: number;

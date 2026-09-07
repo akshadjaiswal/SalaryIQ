@@ -123,6 +123,8 @@ export async function POST(request: NextRequest) {
     // Construct analysis result
     const result: AnalysisResult = {
       id: randomUUID(),
+      jobTitle: validatedData.jobTitle,
+      location: validatedData.location,
       verdict,
       salaryRange: {
         min: aiResponse.min_salary,
