@@ -58,6 +58,8 @@ SalaryIQ/
 │   │   │   ├── results/[id]/   # Dynamic results pages
 │   │   │   │   ├── page.tsx    # Results display page
 │   │   │   │   └── metadata.ts # OG metadata generator
+│   │   │   ├── history/        # NEW: Past analyses list
+│   │   │   │   └── page.tsx
 │   │   │   └── api/            # API routes
 │   │   │       ├── analyze/route.ts         # Main analysis endpoint
 │   │   │       ├── results/[id]/route.ts    # Get cached results
@@ -156,7 +158,8 @@ SalaryIQ/
 |------|---------|
 | `lib/validations.ts` | Zod schemas, sanitization, cache key generation |
 | `types/index.ts` | TypeScript interfaces for all data structures |
-| `lib/utils.ts` | Currency formatting, percentage formatting |
+| `lib/utils.ts` | Currency, percentage, relative-time formatting |
+| `lib/verdict-config.ts` | Shared verdict icon/color styling |
 
 ### AI & Analysis
 | File | Purpose |
@@ -465,26 +468,23 @@ create index if not exists analysis_cache_created_at_idx
 
 ## 🔄 Recent Changes
 
-### 2026-09-07 (UI/UX Audit Fixes: Brand Tokens, Accessibility, Dead Links)
+### 2026-09-07 (History Page)
 
-**BRAND-TOKEN CLEANUP** - Ran a full UI/UX audit and found several components had drifted from this file's own "never hardcode colors, always use utility classes" rule:
-- Replaced hardcoded `slate-*`/`blue-600`/`purple-600` Tailwind classes with `terra-*`/`sage-*`/`cream-*`/`foreground`/`muted-foreground` tokens across `salary-form.tsx`, `results-dashboard.tsx`, `salary-chart.tsx`, `share-buttons.tsx`, and `results/[id]/page.tsx`.
-- Form focus rings (`focus:ring-blue-500` → `focus:ring-terra-500`) and the submit button gradient (blue→purple → terra→sage) now match the rest of the app.
-- Kept intentional exceptions: Twitter (`#1DA1F2`) / LinkedIn (`#0A66C2`) share buttons (real brand colors), the semantic red/sage/amber verdict system, and the established `bg-white dark:bg-slate-900 border-cream-300 dark:border-slate-800` neutral card-shell convention already used consistently across all 6 analytics cards, the results dashboard's chart/recommendations wrappers, and the loading screen.
+- Added `/history` page listing the last 10 analyses (already persisted in `analysisHistory`, previously unused) with verdict badge, salary, relative date.
+- `AnalysisResult` now carries `jobTitle`/`location` so history rows have a label.
+- Extracted verdict styling to `lib/verdict-config.ts`, shared by `results-dashboard.tsx` and the new history list.
+- Added `formatRelativeTime()` to `lib/utils.ts`.
+- History dedupes by result id; removed unused `addToHistory` store action.
+- `results/[id]` now hydrates from `analysisHistory` before hitting the API, and links to `/history` from all nav bars.
 
-**ACCESSIBILITY & MOTION**:
-- Added a global `@media (prefers-reduced-motion: reduce)` rule in `globals.css` — previously nothing in the codebase respected this OS setting.
-- `loading-screen.tsx` was stacking 6 concurrent decorative animations (`animate-ping` outer ring + 2× `animate-pulse` rings + 3× `animate-pulse` status dots); trimmed to a single meaningful animation on the stage icon.
-- Added `role="status" aria-live="polite"` to the loading screen's stage title/description, matching the pattern already used on the verdict card in `results-dashboard.tsx`, so stage changes get announced to screen readers during the ~24s loading sequence.
-- Increased touch-target hit-areas on the skill-remove button and popular-skill chips in `salary-form.tsx` for mobile usability, without changing the compact pill visual design.
+### 2026-09-06 (UI/UX Fixes)
 
-**ICONS**: Removed emoji used as UI icons (🐙 GitHub link, 💡 "did you know" tip, 📉/✅/🎉 verdict heading) and replaced with `lucide-react` icons (`Github`, `Lightbulb`) or removed outright where already redundant with an adjacent icon. Left the emoji in `share-buttons.tsx`'s generated social-share text untouched — that's copy, not UI chrome.
-
-**LANDING PAGE**: The "See How It Works" button had no `href`/`onClick` and did nothing; converted to an anchor linking to a new `id="how-it-works"` on that section. The nav/footer "Features" and "How It Works" links pointed at `#features`/`#how-it-works` anchors that didn't exist on any element; added matching `id`s. Added `scroll-behavior: smooth` globally so these anchor jumps animate.
-
-**CHART DARK MODE**: `salary-chart.tsx`'s Recharts grid/axis/tooltip colors were hardcoded light-mode-only hex values, invisible or jarring whenever dark mode is active. Added a one-time `prefers-color-scheme` read (no live theme toggle exists anywhere in the app currently, so no need for a subscription/observer) and swapped in a dark-mode color set. Kept the hardcoded-hex-constants approach per this file's own documented Recharts exception, rather than trying to feed CSS variables into SVG props.
-
-**Not in scope**: no business logic, validation, or API route touched. No visual restyle beyond the color/behavior fixes above — all layout and spacing preserved exactly.
+- Replaced hardcoded `slate-*`/`blue-*`/`purple-*` classes with the terra/sage/cream token system across the form, results dashboard, chart, share buttons, and results page (brand-colored share buttons and the verdict color system are intentional exceptions).
+- Added global `prefers-reduced-motion` support; trimmed loading screen from 6 concurrent animations to 1.
+- Removed emoji used as icons, replaced with `lucide-react` icons.
+- Fixed dead "See How It Works" button and missing section anchors on the landing page; added smooth-scroll.
+- Fixed chart colors being unreadable in dark mode.
+- Bumped touch-target sizes on skill chips; added `aria-live` to the loading screen's stage announcements.
 
 ### 2026-08-24 (Security Fix: Cache Poisoning via Public RLS UPDATE)
 
