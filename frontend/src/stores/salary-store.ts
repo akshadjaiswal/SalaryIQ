@@ -23,7 +23,6 @@ interface SalaryStore {
 
   // History (for "analyze another" feature)
   analysisHistory: AnalysisResult[];
-  addToHistory: (result: AnalysisResult) => void;
   clearHistory: () => void;
 
   // Reset all
@@ -51,7 +50,10 @@ export const useSalaryStore = create<SalaryStore>()(
         setAnalysisResult: (result) =>
           set((state) => ({
             analysisResult: result,
-            analysisHistory: [result, ...state.analysisHistory].slice(0, 10), // Keep last 10
+            analysisHistory: [
+              result,
+              ...state.analysisHistory.filter((entry) => entry.id !== result.id),
+            ].slice(0, 10), // Keep last 10, no duplicate ids
           })),
         clearAnalysisResult: () => set({ analysisResult: null }),
 
@@ -59,10 +61,6 @@ export const useSalaryStore = create<SalaryStore>()(
         setIsAnalyzing: (status) => set({ isAnalyzing: status }),
 
         // History actions
-        addToHistory: (result) =>
-          set((state) => ({
-            analysisHistory: [result, ...state.analysisHistory].slice(0, 10),
-          })),
         clearHistory: () => set({ analysisHistory: [] }),
 
         // Reset all state
