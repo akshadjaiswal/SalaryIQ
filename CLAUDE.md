@@ -469,6 +469,10 @@ create index if not exists analysis_cache_created_at_idx
 
 ## 🔄 Recent Changes
 
+### 2026-09-07 (Copy Results as Text)
+
+- Added a "Copy as Text" button next to the existing share buttons — copies verdict, salary range, and recommendations as a plain-text summary (for Slack/email/notes), separate from the "Copy Link" URL-only button.
+
 ### 2026-09-07 (What-If Salary Slider)
 
 - Added a slider on the results page to explore a hypothetical salary and see its verdict recompute live, client-side, against the same range already returned.
