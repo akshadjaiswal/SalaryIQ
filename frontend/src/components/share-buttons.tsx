@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Twitter, Linkedin, Link2, Check } from "lucide-react";
+import { Twitter, Linkedin, Link2, Check, FileText } from "lucide-react";
 import type { AnalysisResult } from "@/types";
-import { formatPercentage } from "@/lib/utils";
+import { formatCurrency, formatPercentage } from "@/lib/utils";
+import { verdictConfig } from "@/lib/verdict-config";
 import { toast } from "sonner";
 
 // ============================================
@@ -16,6 +17,7 @@ interface ShareButtonsProps {
 
 export function ShareButtons({ result }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
+  const [copiedText, setCopiedText] = useState(false);
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://salaryiq.vercel.app";
   const shareUrl = `${appUrl}/results/${result.id}`;
@@ -38,6 +40,32 @@ export function ShareButtons({ result }: ShareButtonsProps) {
   };
 
   const shareText = getShareText();
+
+  // Build a plain-text summary of the result for copy/paste (Slack, email, notes)
+  const buildResultText = () => {
+    const config = verdictConfig[result.verdict];
+    const heading = result.jobTitle && result.location
+      ? `Salary Analysis — ${result.jobTitle} in ${result.location}`
+      : "Salary Analysis";
+
+    const lines = [
+      heading,
+      "",
+      `Verdict: ${config.title} (${formatPercentage(result.difference)} vs median)`,
+      `Market range: ${formatCurrency(result.salaryRange.min, result.currency)} - ${formatCurrency(result.salaryRange.max, result.currency)} (median: ${formatCurrency(result.salaryRange.median, result.currency)})`,
+    ];
+
+    if (result.recommendations && result.recommendations.length > 0) {
+      lines.push("", "Recommendations:");
+      result.recommendations.forEach((rec, index) => {
+        lines.push(`${index + 1}. ${rec}`);
+      });
+    }
+
+    lines.push("", `Full analysis: ${shareUrl}`);
+
+    return lines.join("\n");
+  };
 
   // Share handlers
   const handleTwitterShare = () => {
@@ -64,6 +92,17 @@ export function ShareButtons({ result }: ShareButtonsProps) {
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       toast.error("Failed to copy link");
+    }
+  };
+
+  const handleCopyText = async () => {
+    try {
+      await navigator.clipboard.writeText(buildResultText());
+      setCopiedText(true);
+      toast.success("Summary copied to clipboard!");
+      setTimeout(() => setCopiedText(false), 2000);
+    } catch (error) {
+      toast.error("Failed to copy summary");
     }
   };
 
@@ -101,6 +140,24 @@ export function ShareButtons({ result }: ShareButtonsProps) {
           <>
             <Link2 className="h-5 w-5" />
             Copy Link
+          </>
+        )}
+      </button>
+
+      {/* Copy as Text */}
+      <button
+        onClick={handleCopyText}
+        className="flex items-center gap-2 px-6 py-3 bg-foreground text-background hover:opacity-90 rounded-lg font-semibold transition-colors duration-200 w-full sm:w-auto justify-center"
+      >
+        {copiedText ? (
+          <>
+            <Check className="h-5 w-5" />
+            Copied!
+          </>
+        ) : (
+          <>
+            <FileText className="h-5 w-5" />
+            Copy as Text
           </>
         )}
       </button>
