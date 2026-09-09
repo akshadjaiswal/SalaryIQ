@@ -469,6 +469,11 @@ create index if not exists analysis_cache_created_at_idx
 
 ## 🔄 Recent Changes
 
+### 2026-09-08 (Compare Two History Entries)
+
+- `/history` rows now have a checkbox; selecting 2 shows a floating "Compare Selected" bar linking to `/compare?a={id}&b={id}`.
+- New `/compare` page shows both entries side-by-side (verdict, range, difference, confidence), resolved from `analysisHistory` — no new API call. Falls back to a friendly message if either id is no longer in history.
+
 ### 2026-09-07 (Copy Results as Text)
 
 - Added a "Copy as Text" button next to the existing share buttons — copies verdict, salary range, and recommendations as a plain-text summary (for Slack/email/notes), separate from the "Copy Link" URL-only button.
