@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { TrendingUp, Clock, MapPin, ChevronRight } from "lucide-react";
+import { TrendingUp, Clock, MapPin, ChevronRight, X } from "lucide-react";
 import { useSalaryStore, selectAnalysisHistory } from "@/stores/salary-store";
 import { verdictConfig } from "@/lib/verdict-config";
 import { formatCurrency, formatPercentage, formatRelativeTime } from "@/lib/utils";
@@ -10,8 +11,19 @@ import { formatCurrency, formatPercentage, formatRelativeTime } from "@/lib/util
 // HISTORY PAGE
 // ============================================
 
+const MAX_COMPARE = 2;
+
 export default function HistoryPage() {
   const history = useSalaryStore(selectAnalysisHistory);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) return prev.filter((existing) => existing !== id);
+      if (prev.length >= MAX_COMPARE) return prev;
+      return [...prev, id];
+    });
+  };
 
   return (
     <div className="min-h-screen bg-cream-100">
@@ -67,55 +79,97 @@ export default function HistoryPage() {
             </div>
           ) : (
             /* History list */
-            <div className="space-y-3">
+            <div className="space-y-3 pb-20">
               {history.map((entry) => {
                 const config = verdictConfig[entry.verdict];
                 const Icon = config.icon;
+                const isSelected = selectedIds.includes(entry.id);
+                const isDisabled = !isSelected && selectedIds.length >= MAX_COMPARE;
 
                 return (
-                  <Link
+                  <div
                     key={entry.id}
-                    href={`/results/${entry.id}`}
-                    className="flex items-center gap-4 bg-white rounded-2xl p-5 border border-cream-300 shadow-sm hover:shadow-lg hover:border-sage-500 transition-all duration-200 cursor-pointer"
+                    className={`flex items-center gap-4 bg-white rounded-2xl p-5 border shadow-sm transition-all duration-200 ${
+                      isSelected ? "border-sage-500" : "border-cream-300"
+                    }`}
                   >
-                    <div
-                      className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center ${config.bg}`}
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      disabled={isDisabled}
+                      onChange={() => toggleSelected(entry.id)}
+                      aria-label={`Select ${entry.jobTitle || "this analysis"} for comparison`}
+                      className="shrink-0 h-5 w-5 accent-terra-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+
+                    <Link
+                      href={`/results/${entry.id}`}
+                      className="flex items-center gap-4 flex-1 min-w-0 hover:opacity-80 transition-opacity cursor-pointer"
                     >
-                      <Icon className={`h-5 w-5 ${config.text}`} />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-foreground truncate">
-                        {entry.jobTitle || "Salary Analysis"}
-                      </p>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{entry.location || "Unknown location"}</span>
+                      <div
+                        className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center ${config.bg}`}
+                      >
+                        <Icon className={`h-5 w-5 ${config.text}`} />
                       </div>
-                    </div>
 
-                    <div className="hidden sm:flex flex-col items-end shrink-0">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${config.badge}`}>
-                        {config.title}
-                      </span>
-                      <span className="text-sm text-muted-foreground mt-1">
-                        {formatCurrency(entry.salaryRange.median, entry.currency)} · {formatPercentage(entry.difference)}
-                      </span>
-                    </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-foreground truncate">
+                          {entry.jobTitle || "Salary Analysis"}
+                        </p>
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{entry.location || "Unknown location"}</span>
+                        </div>
+                      </div>
 
-                    <div className="flex flex-col items-end shrink-0 text-right">
-                      <span className="text-xs text-muted-foreground">
-                        {formatRelativeTime(entry.createdAt)}
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground mt-1" />
-                    </div>
-                  </Link>
+                      <div className="hidden sm:flex flex-col items-end shrink-0">
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${config.badge}`}>
+                          {config.title}
+                        </span>
+                        <span className="text-sm text-muted-foreground mt-1">
+                          {formatCurrency(entry.salaryRange.median, entry.currency)} · {formatPercentage(entry.difference)}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col items-end shrink-0 text-right">
+                        <span className="text-xs text-muted-foreground">
+                          {formatRelativeTime(entry.createdAt)}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground mt-1" />
+                      </div>
+                    </Link>
+                  </div>
                 );
               })}
             </div>
           )}
         </div>
       </section>
+
+      {/* Floating compare bar */}
+      {selectedIds.length === MAX_COMPARE && (
+        <div className="fixed bottom-4 inset-x-4 z-50">
+          <div className="max-w-md mx-auto bg-foreground text-background rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-4">
+            <span className="text-sm font-medium">2 analyses selected</span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                aria-label="Clear selection"
+                className="p-2 rounded-lg hover:bg-background/10 transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <Link
+                href={`/compare?a=${selectedIds[0]}&b=${selectedIds[1]}`}
+                className="px-4 py-2 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-semibold text-sm transition-colors whitespace-nowrap"
+              >
+                Compare Selected
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
