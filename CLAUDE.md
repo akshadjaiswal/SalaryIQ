@@ -1,6 +1,6 @@
 # SalaryIQ - AI-Powered Salary Analysis Platform
 
-> **Purpose**: This file provides comprehensive context for AI assistants to quickly understand the SalaryIQ codebase without full scanning. Last updated: 2026-09-07
+> **Purpose**: This file provides comprehensive context for AI assistants to quickly understand the SalaryIQ codebase without full scanning. Last updated: 2026-09-10
 
 ---
 
@@ -468,6 +468,10 @@ create index if not exists analysis_cache_created_at_idx
 ---
 
 ## 🔄 Recent Changes
+
+### 2026-09-10 (Recommendations Checklist)
+
+- Recommendations on the results page are now clickable checkboxes with a "N of M done" progress count, persisted in localStorage keyed by `result.id`.
 
 ### 2026-09-08 (Compare Two History Entries)
 
