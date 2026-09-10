@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { AnalysisResult } from "@/types";
 import { SalaryChart } from "./salary-chart";
 import { ShareButtons } from "./share-buttons";
@@ -11,6 +12,7 @@ import {
   Target,
   Brain,
   BarChart3,
+  Check,
 } from "lucide-react";
 import { MarketPositionCard } from "./analytics/market-position-card";
 import { EarningProjectionCard } from "./analytics/earning-projection-card";
@@ -32,6 +34,30 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
 
   const config = verdictConfig[verdict];
   const Icon = config.icon;
+
+  const [checkedItems, setCheckedItems] = useState<Set<number>>(() => {
+    if (typeof window === "undefined") return new Set();
+    const stored = localStorage.getItem(`checklist-${result.id}`);
+    if (!stored) return new Set();
+    try {
+      return new Set(JSON.parse(stored));
+    } catch {
+      return new Set();
+    }
+  });
+
+  const toggleChecked = (index: number) => {
+    setCheckedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      localStorage.setItem(`checklist-${result.id}`, JSON.stringify([...next]));
+      return next;
+    });
+  };
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">
@@ -127,29 +153,58 @@ export function ResultsDashboard({ result }: ResultsDashboardProps) {
       {/* Recommendations */}
       {recommendations && recommendations.length > 0 && (
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center gap-2 mb-4">
-            <Lightbulb className="h-6 w-6 text-amber-500" />
-            <h3 className="text-xl font-bold text-foreground">
-              Recommendations
-            </h3>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2">
+              <Lightbulb className="h-6 w-6 text-amber-500" />
+              <h3 className="text-xl font-bold text-foreground">
+                Recommendations
+              </h3>
+            </div>
+            <span className="text-sm text-muted-foreground">
+              {checkedItems.size} of {recommendations.length} done
+            </span>
           </div>
 
           <div className="space-y-3">
-            {recommendations.map((rec, index) => (
-              <div
-                key={index}
-                className="flex items-start gap-3 p-4 bg-cream-50 dark:bg-muted rounded-lg"
-              >
-                <div className="shrink-0 w-6 h-6 rounded-full bg-terra-100 dark:bg-terra-900/50 flex items-center justify-center">
-                  <span className="text-sm font-semibold text-terra-600 dark:text-terra-400">
-                    {index + 1}
-                  </span>
-                </div>
-                <p className="text-foreground leading-relaxed">
-                  {rec}
-                </p>
-              </div>
-            ))}
+            {recommendations.map((rec, index) => {
+              const isChecked = checkedItems.has(index);
+
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isChecked}
+                  onClick={() => toggleChecked(index)}
+                  className="w-full flex items-start gap-3 p-4 bg-cream-50 dark:bg-muted rounded-lg text-left cursor-pointer hover:bg-cream-100 dark:hover:bg-accent transition-colors"
+                >
+                  <div
+                    className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
+                      isChecked
+                        ? "bg-sage-500"
+                        : "bg-terra-100 dark:bg-terra-900/50"
+                    }`}
+                  >
+                    {isChecked ? (
+                      <Check className="h-4 w-4 text-white" />
+                    ) : (
+                      <span className="text-sm font-semibold text-terra-600 dark:text-terra-400">
+                        {index + 1}
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className={`leading-relaxed transition-colors ${
+                      isChecked
+                        ? "text-muted-foreground line-through"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {rec}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
