@@ -137,7 +137,7 @@ export function SalaryChart({
                 strokeDasharray="5 5"
                 strokeWidth={2}
                 label={{
-                  value: `Your Salary: ${formatCurrency(currentSalary, currency, true)}`,
+                  value: formatCurrency(currentSalary, currency, true),
                   position: "top",
                   fill: "#ef4444",
                   fontSize: 12,

@@ -166,7 +166,7 @@ export default function ResultsPage({
               </Link>
               <Link
                 href="/history"
-                className="text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors font-medium hidden sm:inline"
+                className="text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors font-medium"
               >
                 History
               </Link>

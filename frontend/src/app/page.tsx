@@ -21,7 +21,7 @@ export default function LandingPage() {
             <div className="flex items-center gap-4">
               <Link
                 href="/history"
-                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors hidden sm:inline"
+                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
               >
                 History
               </Link>
