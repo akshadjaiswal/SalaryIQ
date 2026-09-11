@@ -1,6 +1,6 @@
 # SalaryIQ - AI-Powered Salary Analysis Platform
 
-> **Purpose**: This file provides comprehensive context for AI assistants to quickly understand the SalaryIQ codebase without full scanning. Last updated: 2026-09-10
+> **Purpose**: This file provides comprehensive context for AI assistants to quickly understand the SalaryIQ codebase without full scanning. Last updated: 2026-09-11
 
 ---
 
@@ -180,11 +180,13 @@ SalaryIQ/
 ### UI Components
 | File | Purpose |
 |------|---------|
+| `components/app-nav.tsx` | Shared page header/nav (`default` flex 2-slot, `compact` grid 3-slot variants) |
 | `components/salary-form.tsx` | Multi-step form with autocomplete |
 | `components/results-dashboard.tsx` | Main results display with verdict card + analytics |
 | `components/salary-chart.tsx` | Recharts bar chart with percentiles |
 | `components/share-buttons.tsx` | Twitter/LinkedIn/Copy sharing |
 | `components/loading-screen.tsx` | 4-stage loading (Analyzing → Market Data → AI → Finalize) |
+| `components/analytics/analytics-card.tsx` | Shared card shell (icon circle + title + subtitle) for the 6 analytics cards |
 | `components/analytics/market-position-card.tsx` | Shows percentile rank and market position |
 | `components/analytics/earning-projection-card.tsx` | 5-year salary projections with growth rates |
 | `components/analytics/skill-impact-card.tsx` | Top 3-5 skills that boost salary |
@@ -468,6 +470,20 @@ create index if not exists analysis_cache_created_at_idx
 ---
 
 ## 🔄 Recent Changes
+
+### 2026-09-11 (Modularity Refactor: Shared Nav + Analytics Card Shell)
+
+- Extracted `components/app-nav.tsx` — all 5 pages' hand-rolled nav markup (previously duplicated verbatim in 4 of 5, with a divergent dark-mode/z-index/layout in the 5th) now shares one component with `default` (flex, 2-slot) and `compact` (grid, 3-slot) variants.
+- Normalized nav z-index to `z-50` everywhere (was `z-10` on the results page only). Dark-mode nav classes stay scoped to the `compact` variant (results page) only — its page body is the only one that's actually dark-mode-aware; giving the other 4 pages a dark nav above a light body looked broken with no toggle to justify it.
+- Standardized all nav links on `next/link`'s `Link` (the analyze page previously used raw `<a>` tags).
+- Extracted `components/analytics/analytics-card.tsx` — the byte-identical outer wrapper + icon-circle header shared by all 6 analytics cards now lives in one place; each card keeps its own body/data logic untouched.
+- Net effect: 11 files migrated, ~72 fewer lines, zero behavior change beyond the two nav fixes noted above (analytics cards render pixel-identical, verified visually).
+- Follow-up after a mobile/dark-mode re-test caught two issues: the history page's floating "N selected" compare bar text was clipping on mobile (shortened to "N selected", `truncate` added — pre-existing, unrelated to this refactor); and the dark-mode scoping above was corrected from "all 5 navs" to "compact variant only" for the reason stated.
+
+### 2026-09-10 (E2E Test Fixes)
+
+- Fixed "History" nav link being hidden below the `sm` breakpoint on the landing and results pages (with no mobile fallback), while the analyze page's identical link had no such hide — found via full E2E test, now visible on all pages on mobile.
+- Fixed the salary chart's current-salary reference-line label clipping/overlapping bars on narrow screens by dropping the redundant "Your Salary: " prefix.
 
 ### 2026-09-10 (Recommendations Checklist)
 
