@@ -3,7 +3,8 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { TrendingUp, MapPin, Target } from "lucide-react";
+import { MapPin, Target } from "lucide-react";
+import { AppNav } from "@/components/app-nav";
 import { useSalaryStore, selectAnalysisHistory } from "@/stores/salary-store";
 import { verdictConfig } from "@/lib/verdict-config";
 import { formatCurrency, formatPercentage, formatRelativeTime } from "@/lib/utils";
@@ -78,30 +79,24 @@ function ComparePageContent() {
   return (
     <div className="min-h-screen bg-cream-100">
       {/* Navigation */}
-      <nav className="border-b border-cream-300 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-8 w-8 text-terra-500" />
-              <span className="text-2xl font-black text-foreground">SalaryIQ</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/history"
-                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-              >
-                History
-              </Link>
-              <Link
-                href="/"
-                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-              >
-                ← Back to Home
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <AppNav
+        right={
+          <>
+            <Link
+              href="/history"
+              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+            >
+              History
+            </Link>
+            <Link
+              href="/"
+              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+            >
+              ← Back to Home
+            </Link>
+          </>
+        }
+      />
 
       <section className="container mx-auto px-4 pt-12 pb-16">
         <div className="max-w-4xl mx-auto">
