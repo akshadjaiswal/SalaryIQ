@@ -2,6 +2,7 @@
 
 import { Building2, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { AnalyticsCard } from "./analytics-card";
 import type { IndustryBenchmark } from "@/types";
 
 interface IndustryBenchmarkCardProps {
@@ -29,18 +30,7 @@ const trendBgColors = {
 
 export function IndustryBenchmarkCard({ data, currency }: IndustryBenchmarkCardProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-cream-300 dark:border-slate-800 hover:shadow-lg transition-shadow">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 bg-terra-100 dark:bg-terra-900/30 rounded-xl flex items-center justify-center">
-          <Building2 className="h-6 w-6 text-terra-600 dark:text-terra-400" />
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-foreground dark:text-white">Industry Insights</h3>
-          <p className="text-sm text-muted-foreground">Top paying sectors</p>
-        </div>
-      </div>
-
+    <AnalyticsCard icon={Building2} iconColor="terra" title="Industry Insights" subtitle="Top paying sectors">
       {/* Industries List */}
       <div className="space-y-3">
         {data.map((industry, index) => {
@@ -101,6 +91,6 @@ export function IndustryBenchmarkCard({ data, currency }: IndustryBenchmarkCardP
           Consider industries with rising trends for better long-term growth
         </p>
       </div>
-    </div>
+    </AnalyticsCard>
   );
 }

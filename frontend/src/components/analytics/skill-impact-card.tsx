@@ -2,6 +2,7 @@
 
 import { Zap, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { AnalyticsCard } from "./analytics-card";
 import type { SkillImpact } from "@/types";
 
 interface SkillImpactCardProps {
@@ -17,18 +18,7 @@ const demandColors = {
 
 export function SkillImpactCard({ data, currency }: SkillImpactCardProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-cream-300 dark:border-slate-800 hover:shadow-lg transition-shadow">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
-          <Zap className="h-6 w-6 text-amber-600 dark:text-amber-400" />
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-foreground dark:text-white">Skills Impact</h3>
-          <p className="text-sm text-muted-foreground">Boost your salary</p>
-        </div>
-      </div>
-
+    <AnalyticsCard icon={Zap} iconColor="amber" title="Skills Impact" subtitle="Boost your salary">
       {/* Skills List */}
       <div className="space-y-3">
         {data.map((skill, index) => (
@@ -74,6 +64,6 @@ export function SkillImpactCard({ data, currency }: SkillImpactCardProps) {
           Learning these skills could significantly increase your earning potential
         </p>
       </div>
-    </div>
+    </AnalyticsCard>
   );
 }

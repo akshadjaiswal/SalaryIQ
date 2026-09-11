@@ -2,6 +2,7 @@
 
 import { TrendingUp, Users } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { AnalyticsCard } from "./analytics-card";
 import type { MarketPosition } from "@/types";
 
 interface MarketPositionCardProps {
@@ -13,18 +14,7 @@ export function MarketPositionCard({ data, currency }: MarketPositionCardProps) 
   const { percentile, nationalAverage, cityPremiumPercentage } = data;
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-cream-300 dark:border-slate-800 hover:shadow-lg transition-shadow">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 bg-sage-100 dark:bg-sage-900/30 rounded-xl flex items-center justify-center">
-          <TrendingUp className="h-6 w-6 text-sage-600 dark:text-sage-400" />
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-foreground dark:text-white">Market Position</h3>
-          <p className="text-sm text-muted-foreground">Where you rank</p>
-        </div>
-      </div>
-
+    <AnalyticsCard icon={TrendingUp} iconColor="sage" title="Market Position" subtitle="Where you rank">
       {/* Percentile - Main Stat */}
       <div className="mb-4 p-4 bg-sage-50 dark:bg-sage-900/20 rounded-xl border border-sage-200 dark:border-sage-800">
         <div className="flex items-baseline gap-2 mb-1">
@@ -55,6 +45,6 @@ export function MarketPositionCard({ data, currency }: MarketPositionCardProps) 
           </span>
         </div>
       </div>
-    </div>
+    </AnalyticsCard>
   );
 }

@@ -2,6 +2,7 @@
 
 import { MapPin, TrendingUp, TrendingDown } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { AnalyticsCard } from "./analytics-card";
 import type { LocationComparison } from "@/types";
 
 interface LocationComparisonCardProps {
@@ -12,18 +13,7 @@ interface LocationComparisonCardProps {
 
 export function LocationComparisonCard({ data, currency, userLocation }: LocationComparisonCardProps) {
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-cream-300 dark:border-slate-800 hover:shadow-lg transition-shadow">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 bg-sage-100 dark:bg-sage-900/30 rounded-xl flex items-center justify-center">
-          <MapPin className="h-6 w-6 text-sage-600 dark:text-sage-400" />
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-foreground dark:text-white">Location Insights</h3>
-          <p className="text-sm text-muted-foreground">vs {userLocation}</p>
-        </div>
-      </div>
-
+    <AnalyticsCard icon={MapPin} iconColor="sage" title="Location Insights" subtitle={`vs ${userLocation}`}>
       {/* Cities List */}
       <div className="space-y-3">
         {data.map((location, index) => (
@@ -73,6 +63,6 @@ export function LocationComparisonCard({ data, currency, userLocation }: Locatio
           </div>
         ))}
       </div>
-    </div>
+    </AnalyticsCard>
   );
 }
