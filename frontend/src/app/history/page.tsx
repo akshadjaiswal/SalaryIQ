@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { TrendingUp, Clock, MapPin, ChevronRight, X } from "lucide-react";
+import { Clock, MapPin, ChevronRight, X } from "lucide-react";
+import { AppNav } from "@/components/app-nav";
 import { useSalaryStore, selectAnalysisHistory } from "@/stores/salary-store";
 import { verdictConfig } from "@/lib/verdict-config";
 import { formatCurrency, formatPercentage, formatRelativeTime } from "@/lib/utils";
@@ -28,22 +29,16 @@ export default function HistoryPage() {
   return (
     <div className="min-h-screen bg-cream-100">
       {/* Navigation */}
-      <nav className="border-b border-cream-300 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-8 w-8 text-terra-500" />
-              <span className="text-2xl font-black text-foreground">SalaryIQ</span>
-            </div>
-            <Link
-              href="/"
-              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-            >
-              ← Back to Home
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <AppNav
+        right={
+          <Link
+            href="/"
+            className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+          >
+            ← Back to Home
+          </Link>
+        }
+      />
 
       {/* Main Content */}
       <section className="container mx-auto px-4 pt-12 pb-16">
@@ -149,8 +144,8 @@ export default function HistoryPage() {
       {/* Floating compare bar */}
       {selectedIds.length === MAX_COMPARE && (
         <div className="fixed bottom-4 inset-x-4 z-50">
-          <div className="max-w-md mx-auto bg-foreground text-background rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-4">
-            <span className="text-sm font-medium">2 analyses selected</span>
+          <div className="max-w-md mx-auto bg-foreground text-background rounded-2xl shadow-2xl p-4 flex items-center justify-between gap-2">
+            <span className="text-sm font-medium truncate">2 selected</span>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
