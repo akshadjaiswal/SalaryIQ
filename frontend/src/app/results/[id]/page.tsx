@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ResultsDashboard } from "@/components/results-dashboard";
 import { LoadingScreen } from "@/components/loading-screen";
+import { AppNav } from "@/components/app-nav";
 import {
   useSalaryStore,
   selectAnalysisResult,
@@ -152,40 +153,41 @@ export default function ResultsPage({
   return (
     <div className="min-h-screen bg-cream-100 dark:bg-slate-950">
       {/* Header */}
-      <header className="border-b border-cream-300 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4">
-          <div className="grid grid-cols-3 items-center gap-4">
-            <div className="flex items-center gap-4 justify-self-start">
-              <Link
-                href="/"
-                className="flex items-center gap-2 text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors"
-              >
-                <ArrowLeft className="h-5 w-5" />
-                <span className="font-medium hidden sm:inline">Back to Home</span>
-                <span className="font-medium sm:hidden">Back</span>
-              </Link>
-              <Link
-                href="/history"
-                className="text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors font-medium"
-              >
-                History
-              </Link>
-            </div>
-
-            <h1 className="text-xl font-bold text-foreground dark:text-slate-50 justify-self-center">
-              SalaryIQ
-            </h1>
-
+      <AppNav
+        variant="compact"
+        left={
+          <div className="flex items-center gap-4">
             <Link
-              href="/analyze"
-              className="px-4 py-2 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-medium transition-colors text-sm justify-self-end truncate"
+              href="/"
+              className="flex items-center gap-2 text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors"
             >
-              <span className="hidden sm:inline">Analyze Another</span>
-              <span className="sm:hidden">Analyze</span>
+              <ArrowLeft className="h-5 w-5" />
+              <span className="font-medium hidden sm:inline">Back to Home</span>
+              <span className="font-medium sm:hidden">Back</span>
+            </Link>
+            <Link
+              href="/history"
+              className="text-muted-foreground dark:text-slate-400 hover:text-terra-500 dark:hover:text-slate-50 transition-colors font-medium"
+            >
+              History
             </Link>
           </div>
-        </div>
-      </header>
+        }
+        center={
+          <h1 className="text-xl font-bold text-foreground dark:text-slate-50">
+            SalaryIQ
+          </h1>
+        }
+        right={
+          <Link
+            href="/analyze"
+            className="px-4 py-2 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-medium transition-colors text-sm truncate"
+          >
+            <span className="hidden sm:inline">Analyze Another</span>
+            <span className="sm:hidden">Analyze</span>
+          </Link>
+        }
+      />
 
       {/* Results Content */}
       <main className="container mx-auto px-4 py-12">

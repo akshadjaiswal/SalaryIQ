@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, TrendingUp, Shield, Zap, Sparkles, CheckCircle, Users, Globe, Github } from "lucide-react";
+import { AppNav } from "@/components/app-nav";
 
 // ============================================
 // LANDING PAGE
@@ -11,30 +12,24 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-cream-100">
       {/* Navigation */}
-      <nav className="border-b border-cream-300 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-8 w-8 text-terra-500" />
-              <span className="text-2xl font-black text-foreground">SalaryIQ</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/history"
-                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-              >
-                History
-              </Link>
-              <Link
-                href="/analyze"
-                className="px-6 py-2.5 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-semibold transition-all duration-200 hover:shadow-lg"
-              >
-                Get Started
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <AppNav
+        right={
+          <>
+            <Link
+              href="/history"
+              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+            >
+              History
+            </Link>
+            <Link
+              href="/analyze"
+              className="px-6 py-2.5 bg-terra-500 hover:bg-terra-600 text-white rounded-lg font-semibold transition-all duration-200 hover:shadow-lg"
+            >
+              Get Started
+            </Link>
+          </>
+        }
+      />
 
       {/* Hero Section */}
       <section className="container mx-auto px-4 pt-20 pb-16 md:pt-32 md:pb-24">

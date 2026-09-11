@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { SalaryForm } from "@/components/salary-form";
 import { LoadingScreen } from "@/components/loading-screen";
+import { AppNav } from "@/components/app-nav";
 import { useSalaryStore, selectIsAnalyzing } from "@/stores/salary-store";
-import { TrendingUp, Users, Sparkles, Shield, Zap } from "lucide-react";
+import { Users, Sparkles, Shield, Zap } from "lucide-react";
 
 // ============================================
 // ANALYZE PAGE
@@ -19,30 +21,24 @@ export default function AnalyzePage() {
   return (
     <div className="min-h-screen bg-cream-100">
       {/* Navigation */}
-      <nav className="border-b border-cream-300 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-8 w-8 text-terra-500" />
-              <span className="text-2xl font-black text-foreground">SalaryIQ</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <a
-                href="/history"
-                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-              >
-                History
-              </a>
-              <a
-                href="/"
-                className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
-              >
-                ← Back to Home
-              </a>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <AppNav
+        right={
+          <>
+            <Link
+              href="/history"
+              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+            >
+              History
+            </Link>
+            <Link
+              href="/"
+              className="text-muted-foreground hover:text-terra-500 font-medium transition-colors"
+            >
+              ← Back to Home
+            </Link>
+          </>
+        }
+      />
 
       {/* Main Content */}
       <section className="container mx-auto px-4 pt-12 pb-16">
