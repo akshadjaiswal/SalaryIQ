@@ -471,6 +471,11 @@ create index if not exists analysis_cache_created_at_idx
 
 ## 🔄 Recent Changes
 
+### 2026-09-11 (Dead Code Cleanup: gemini.ts)
+
+- Removed `gemini.ts`'s own `analyzeSalaryWithRetry` — dead code left over from before the Groq multi-provider work; the actual retry wrapper used by `api/analyze/route.ts` lives in `lib/llm-client.ts`, a different function with the same name.
+- Removed the unused `SalaryFormData` import in `groq.ts`.
+
 ### 2026-09-11 (Modularity Refactor: Shared Nav + Analytics Card Shell)
 
 - Extracted `components/app-nav.tsx` — all 5 pages' hand-rolled nav markup (previously duplicated verbatim in 4 of 5, with a divergent dark-mode/z-index/layout in the 5th) now shares one component with `default` (flex, 2-slot) and `compact` (grid, 3-slot) variants.
