@@ -346,38 +346,3 @@ export async function analyzeSalary(
 
   throw lastError || new Error("All Gemini models failed. Please try again later.");
 }
-
-/**
- * Retry wrapper for API calls with exponential backoff
- */
-export async function analyzeSalaryWithRetry(
-  data: SalaryFormData,
-  maxRetries: number = 3
-): Promise<GeminiAnalysisResponse> {
-  let lastError: Error | null = null;
-
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    try {
-      return await analyzeSalary(data);
-    } catch (error) {
-      lastError = error as Error;
-      console.error(`Attempt ${attempt + 1} failed:`, error);
-
-      // Don't retry on certain errors
-      if (
-        error instanceof Error &&
-        error.message.includes("API key not configured")
-      ) {
-        throw error;
-      }
-
-      // Wait before retrying (exponential backoff)
-      if (attempt < maxRetries - 1) {
-        const delay = Math.pow(2, attempt) * 1000; // 1s, 2s, 4s
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-    }
-  }
-
-  throw lastError || new Error("Analysis failed after multiple retries");
-}

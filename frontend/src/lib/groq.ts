@@ -4,7 +4,7 @@
  */
 
 import Groq from "groq-sdk";
-import type { SalaryFormData, GeminiAnalysisResponse } from "@/types";
+import type { GeminiAnalysisResponse } from "@/types";
 
 export interface GroqConfig {
   model: string;
