@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { AnalysisCache, AnalysisResult } from "@/types";
+import type { AnalysisResult } from "@/types";
 
 // ============================================
 // SUPABASE CLIENT SETUP

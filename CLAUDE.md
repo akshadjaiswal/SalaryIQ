@@ -471,6 +471,10 @@ create index if not exists analysis_cache_created_at_idx
 
 ## 🔄 Recent Changes
 
+### 2026-09-12 (Dead Code Cleanup: supabase.ts)
+
+- Removed the unused `AnalysisCache` type import in `lib/supabase.ts`. `getTotalAnalysesCount()` and `cleanExpiredCache()` remain unused (already noted as dead in the 2026-08-24 entry below) — left as-is, not touched this pass.
+
 ### 2026-09-11 (Dead Code Cleanup: gemini.ts)
 
 - Removed `gemini.ts`'s own `analyzeSalaryWithRetry` — dead code left over from before the Groq multi-provider work; the actual retry wrapper used by `api/analyze/route.ts` lives in `lib/llm-client.ts`, a different function with the same name.
